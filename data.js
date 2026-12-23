@@ -108,3 +108,13 @@ window.DAYS = [
   { d: 'Saturday', t: 'Legs and core', s: 'Hamstrings, thighs, waist, lower back', warm: '5 minutes: march on the spot, hip circles, then a light set of deadlifts.', x: ['rdl', 'sumo-squat', 'seated-calf', 'side-plank', 'leg-raise', 'superman'], c: ['s-hamstring'] },
   { d: 'Sunday', t: 'Rest and stretch', s: 'Easy full-body stretch', x: [], c: ['s-dog', 's-knees', 's-butterfly', 's-neck', 's-fold'] },
 ];
+// Pop-up when a day is opened. Four per weekday, Monday first; a new one each week.
+window.QUOTES = [
+  ['Strong starts are quiet. Do the first set, and the rest will follow.', 'You do not need a perfect week. You need a first day.', 'Muscle is built one honest rep at a time.', 'Your body keeps every promise you make to it.'],
+  ['Strong legs carry you through a long life.', 'Your legs hold your biggest muscles. Look after them and they will look after you.', 'Slow and controlled beats heavy and rushed.', 'Climbing stairs with ease is a goal worth training for.'],
+  ['Stand tall today. A strong back holds up everything else.', 'If a full pull-up is not there yet, lowering slowly will build it.', 'Halfway through the week. Showing up is the hard part, and you just did it.', 'Compare yourself only with last week.'],
+  ['Your heart is a muscle too. Today is its turn.', 'If you can talk but not sing, you are at a good pace.', 'Move for your heart, stretch for your joints, breathe for your mind.', 'Fitness is not a race. Keep a pace you can keep for years.'],
+  ['Finish the week stronger than you started it.', 'A good workout leaves you proud, not broken.', 'Drink some water, pick up the weight, and enjoy it.', 'Small weights lifted often beat big weights lifted once.'],
+  ['A strong core protects your back in everything you do.', 'Train together, and you both get stronger.', 'The best workout is the one you will do again next week.', 'You will never regret the workout you finished.'],
+  ['Rest is training too. Muscles grow while you recover.', 'Sleep well tonight. It is the cheapest way to feel stronger.', 'Be proud of this week, whatever it looked like.', 'Health is a habit you share at home.'],
+];

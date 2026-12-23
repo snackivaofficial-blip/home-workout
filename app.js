@@ -78,6 +78,12 @@
       </section></div>`;
   }
 
+  // ---- health message, shown when a day is opened ----
+  function quote(d) {
+    const day = parse(d), week = Math.floor(Math.round(Date.UTC(day.getFullYear(), day.getMonth(), day.getDate()) / 864e5 + 3) / 7), list = QUOTES[wd(day)];
+    show(`<div class="quote-pop"><p class="when">${DAYS[wd(day)].d}</p><p class="say">${esc(list[week % list.length])}</p><button class="btn" data-act="close" autofocus>Let’s go</button></div>`);
+  }
+
   // ---- library ----
   const dayOf = id => DAYS.find(d => d.x.includes(id) || d.c.includes(id))?.d || 'Extra, to swap in';
   const addDate = () => st.addTo || today();
@@ -177,7 +183,7 @@
     const b = ev.target.closest('button'); if (!b) return;
     if (b.dataset.view) { st.addTo = null; st.view = b.dataset.view; render(); scrollTo(0, 0); return; }
     const box = b.closest('.logger'), A = {
-      day() { st.date = b.dataset.d; st.asToday = false; render(); },
+      day() { st.date = b.dataset.d; st.asToday = false; render(); quote(st.date); },
       week() { st.date = key(add(parse(st.date), +b.dataset.n)); st.asToday = false; render(); },
       astoday() { st.asToday = true; render(); },
       tick() { const { id, date } = box.dataset, i = +b.dataset.i; update(id, date, s => { s[i] = s[i] ? null : rowVals(box, i, EX[id]); }); },
@@ -187,7 +193,7 @@
       open() { const id = b.dataset.id, e = EX[id], d = b.dataset.date || addDate(); show(`${pics(e)}<h2>${esc(e.n)}</h2><p class="dose"><b>${dose(e)}</b>${e.rest ? `<span>rest ${e.rest} sec</span>` : ''}<span>${gear(e)}</span><span>${dayOf(id)}</span></p>${info(e)}${muscles(e)}<div class="addlog"><h3>Add to my log, ${d === today() ? 'today' : fmt(d, { weekday: 'short', month: 'short', day: 'numeric' })}</h3>${logger(id, d)}<button class="btn" data-act="close">Done</button></div>`); dlg.scrollTop = 0; },
       month() { const [y, m] = st.month.split('-').map(Number); st.month = key(new Date(y, m - 1 + +b.dataset.n, 1)).slice(0, 7); render(); },
       pick() { st.pick = b.dataset.d; render(); },
-      goto() { st.date = b.dataset.d; st.asToday = false; st.view = 'plan'; render(); scrollTo(0, 0); },
+      goto() { st.date = b.dataset.d; st.asToday = false; st.view = 'plan'; render(); scrollTo(0, 0); quote(st.date); },
       account() { accountDialog(); },
       forgot() { accountDialog({ mode: 'forgot', email: $('#auth').elements.email.value }); },
       async adopt() { b.disabled = true; await Store.adoptLocal(); accountDialog(); toast('Added to your account.'); },
@@ -205,8 +211,10 @@
     if (had) update(id, date, s => { s[i] = rowVals(box, i, EX[id]); if (x.dataset.f === '1' && !x.value) s[i][1] = 0; });
     else if (x.dataset.f === (EX[id].kind === 'lift' ? '1' : '0') && num(x.value)) update(id, date, s => { s[i] = rowVals(box, i, EX[id]); });
   });
-  dlg.addEventListener('close', () => { if (st.view !== 'plan') { const y = scrollY; render(); scrollTo(0, y); } });
-  Store.onChange(() => { if (dlg.open || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) account(); else render(); });
+  dlg.addEventListener('close', () => { if (st.view === 'plan') { if (stale) { stale = false; render(); } } else { const y = scrollY; render(); scrollTo(0, y); } });
+  let stale = false;
+  Store.onChange(() => { if (dlg.open) stale = true; if (dlg.open || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) account(); else render(); });
   addEventListener('pagehide', () => document.activeElement?.blur?.());
   render();
+  quote(st.date);
 })();
