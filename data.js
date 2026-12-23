@@ -1,5 +1,6 @@
 // The plan. Muscle keys match body.js. m = main muscles, a = also works.
 // kind: 'lift' logs reps and weight, 'reps' logs reps, 'hold' logs seconds.
+// off: 1 hides an exercise from the list but keeps it readable in old log entries.
 window.EX = {
   // Monday
   'push-ups': { n: 'Push-ups', img: ['push-ups-1', 'push-ups-2'], gear: 'Body', kind: 'reps', sets: 3, reps: '8–12', rest: 60, m: ['chest'], a: ['triceps', 'shoulders', 'abs'],
@@ -7,7 +8,11 @@ window.EX = {
   'bench-press': { n: 'Barbell bench press', img: ['bench-press-1', 'bench-press-2'], gear: 'Barbell', bench: 1, kind: 'lift', sets: 3, reps: '8–10', rest: 90, m: ['chest'], a: ['triceps', 'shoulders'],
     how: ['Lie on the bench with your feet flat and hold the bar just wider than your shoulders.', 'Lower the bar under control to the middle of your chest.', 'Press it back up over your shoulders.'], care: 'Have your partner stand behind the bar, or stay well short of the last rep you could do.' },
   'one-arm-press': { n: 'One-arm dumbbell press', img: ['one-arm-press-1', 'one-arm-press-2'], gear: 'Dumbbells', kind: 'lift', sets: 3, reps: '8–10 each arm', rest: 60, m: ['shoulders'], a: ['triceps'],
-    how: ['Stand tall with one dumbbell at shoulder height.', 'Press it straight up without leaning to the side.', 'Lower it slowly to your shoulder, then swap arms.'] },
+    how: ['Stand tall with one 30 lb dumbbell at shoulder height.', 'Press it straight up without leaning to the side.', 'Lower it slowly to your shoulder, then swap arms.'], easy: 'Use the 25 lb or 12 lb dumbbells if you cannot reach 8 clean reps with 30.' },
+  'db-press': { n: 'Dumbbell chest press', img: ['db-press-1', 'db-press-2'], gear: 'Dumbbells', bench: 1, kind: 'lift', sets: 3, reps: '8–10', rest: 90, m: ['chest'], a: ['triceps', 'shoulders'],
+    how: ['Lie on the bench with your feet flat and a 30 lb dumbbell in each hand, arms straight.', 'Lower them slowly to the sides of your chest.', 'Press them back up over your chest.'], easy: 'Use the 25 lb or 12 lb dumbbells if you cannot reach 8 clean reps with 30.' },
+  'bar-push-ups': { n: 'Push-ups on the bar', img: ['bar-push-ups-1', 'bar-push-ups-2'], gear: 'Push-up bar', kind: 'reps', sets: 3, reps: '8–12', rest: 60, m: ['chest'], a: ['triceps', 'shoulders', 'abs'],
+    how: ['Lay the bar flat on the floor and hold the two curved grips, palms facing in.', 'Keep your body straight and lower your chest between your hands.', 'Push up until your arms are straight.'], easy: 'Do them with your knees on the floor.', care: 'Make sure the bar lies steady and does not slide before you start.' },
   'db-fly': { n: 'Dumbbell fly', img: ['db-fly-1', 'db-fly-2'], gear: 'Dumbbells', bench: 1, kind: 'lift', sets: 3, reps: '10–12', rest: 60, m: ['chest'], a: ['shoulders'],
     how: ['Lie on the bench with the dumbbells above your chest, elbows slightly bent.', 'Open your arms in a wide arc until you feel your chest stretch.', 'Bring the dumbbells back together over your chest.'] },
   'lateral-raise': { n: 'Lateral raise', img: ['lateral-raise-1', 'lateral-raise-2'], gear: 'Dumbbells', kind: 'lift', sets: 3, reps: '12–15', rest: 45, m: ['shoulders'], a: [],
@@ -28,8 +33,8 @@ window.EX = {
   'crunch': { n: 'Crunch, legs on bench', img: ['crunch-1', 'crunch-2'], gear: 'Body', bench: 1, kind: 'reps', sets: 3, reps: '12–15', rest: 45, m: ['abs'], a: [],
     how: ['Lie on the floor with your lower legs resting on the bench.', 'Curl your head and shoulders off the floor.', 'Lower slowly. Do not pull on your neck.'] },
   // Wednesday
-  'pull-up': { n: 'Pull-up', img: ['pull-up-1', 'pull-up-2'], gear: 'Pull-up bar', kind: 'reps', sets: 3, reps: '3–8', rest: 90, m: ['back'], a: ['biceps', 'forearms'],
-    how: ['Hang from the bar, palms facing away, hands wider than your shoulders.', 'Pull your elbows down until your chin reaches the bar.', 'Lower yourself all the way, slowly.'], easy: 'Step up to the top position and take five seconds to lower yourself.' },
+  'pull-up': { n: 'Pull-up', img: ['pull-up-1', 'pull-up-2'], off: 1, gear: 'Pull-up bar', kind: 'reps', sets: 3, reps: '3–8', rest: 90, m: ['back'], a: ['biceps', 'forearms'],
+    how: ['Hold the wide grips at the ends of the bar, palms facing away, and bend your knees to hang.', 'Pull your elbows down until your chin reaches the bar.', 'Lower yourself all the way, slowly.'], easy: 'Step up on a sturdy chair to the top position and take five seconds to lower yourself.', care: 'The bar must be fixed overhead for this, not on the floor. Check it before each set, keep to the weight limit on its yellow label, and do not swing.' },
   'barbell-row': { n: 'Underhand barbell row', img: ['barbell-row-1', 'barbell-row-2'], gear: 'Barbell', kind: 'lift', sets: 3, reps: '8–10', rest: 90, m: ['back'], a: ['biceps', 'lowback'],
     how: ['Bend forward at the hips with a flat back, palms facing up on the bar.', 'Pull the bar to your belly, elbows close to your sides.', 'Lower it until your arms are straight.'] },
   'db-row': { n: 'One-arm dumbbell row', img: ['db-row-1', 'db-row-2'], gear: 'Dumbbells', bench: 1, kind: 'lift', sets: 3, reps: '10 each arm', rest: 60, m: ['back'], a: ['shoulders', 'biceps'],
@@ -42,9 +47,11 @@ window.EX = {
     how: ['Hold the dumbbells with your palms facing each other.', 'Curl both up to your shoulders, thumbs on top.', 'Lower them slowly.'] },
   // Friday
   'incline-press': { n: 'Incline dumbbell press', img: ['incline-press-1', 'incline-press-2'], gear: 'Dumbbells', bench: 1, kind: 'lift', sets: 3, reps: '8–10', rest: 90, m: ['chest', 'shoulders'], a: ['triceps'],
-    how: ['Set the bench to a low incline and hold the dumbbells at your chest.', 'Press them up until they almost meet.', 'Lower them slowly to the sides of your chest.'] },
-  'body-row': { n: 'Body row', img: ['body-row-1', 'body-row-2'], gear: 'Pull-up bar', kind: 'reps', sets: 3, reps: '8–12', rest: 60, m: ['back'], a: ['biceps', 'abs'],
-    how: ['Set a fixed bar at waist height and hang under it, heels on the floor.', 'Keep your body straight and pull your chest to the bar.', 'Lower yourself until your arms are straight.'], care: 'Use only a bar that is locked in place and cannot roll.' },
+    how: ['Set the bench to a low incline and hold the 30 lb dumbbells at your chest.', 'Press them up until they almost meet.', 'Lower them slowly to the sides of your chest.'], easy: 'Use the 25 lb or 12 lb dumbbells if you cannot reach 8 clean reps with 30.' },
+  'band-row': { n: 'Seated band row', img: ['band-row-1', 'band-row-2'], gear: 'Bands', kind: 'reps', sets: 3, reps: '12–15', rest: 60, m: ['back'], a: ['biceps', 'traps'],
+    how: ['Sit tall with your legs out in front and loop the band around both feet.', 'Pull the handles to your sides and squeeze your shoulder blades together.', 'Let your arms straighten slowly without leaning forward.'], easy: 'Use a lighter band or bend your knees a little.', care: 'Check that the band is hooked well around your shoes so it cannot slip off.' },
+  'body-row': { n: 'Body row', img: ['body-row-1', 'body-row-2'], off: 1, gear: 'Pull-up bar', kind: 'reps', sets: 3, reps: '8–12', rest: 60, m: ['back'], a: ['biceps', 'abs'],
+    how: ['Set a fixed bar at waist height and hang under it, heels on the floor.', 'Keep your body straight and pull your chest to the bar.', 'Lower yourself until your arms are straight.'], care: 'This needs a bar locked in place at waist height that cannot roll.' },
   'military-press': { n: 'Seated barbell press', img: ['military-press-1', 'military-press-2'], gear: 'Barbell', bench: 1, kind: 'lift', sets: 3, reps: '8–10', rest: 90, m: ['shoulders'], a: ['triceps'],
     how: ['Sit tall with the bar at the top of your chest.', 'Press it straight overhead.', 'Lower it under control to your chest.'] },
   'pullover': { n: 'Dumbbell pullover', img: ['pullover-1', 'pullover-2'], gear: 'Dumbbells', bench: 1, kind: 'lift', sets: 3, reps: '10–12', rest: 60, m: ['back', 'chest'], a: ['triceps'],
@@ -64,6 +71,10 @@ window.EX = {
     how: ['Lie on your side, propped on your forearm.', 'Lift your hips until your body is one straight line.', 'Hold and keep breathing, then swap sides.'], easy: 'Bend your knees and keep them on the floor.' },
   'leg-raise': { n: 'Bench leg raise', img: ['leg-raise-1', 'leg-raise-2'], gear: 'Body', bench: 1, kind: 'reps', sets: 3, reps: '10–12', rest: 45, m: ['abs'], a: [],
     how: ['Lie on the bench with your hands under your hips.', 'Raise both legs until they point up.', 'Lower them slowly and keep your lower back down.'], easy: 'Bend your knees.' },
+  'ab-wheel': { n: 'Ab wheel rollout, on knees', img: ['ab-wheel-1', 'ab-wheel-2'], gear: 'Ab wheel', kind: 'reps', sets: 3, reps: '5–8', rest: 60, m: ['abs'], a: ['obliques', 'shoulders', 'back'],
+    how: ['Kneel on a mat with the wheel under your shoulders and your belly tight.', 'Roll forward slowly, only as far as your back stays flat.', 'Pull the wheel back under your shoulders.'], easy: 'Kneel facing a wall so the wheel stops after a short roll.', care: 'Stop the roll before your lower back dips. Skip this one if your back hurts.' },
+  'wheel-hold': { n: 'Ab wheel hold, on knees', img: ['wheel-hold-1'], gear: 'Ab wheel', kind: 'hold', sets: 3, reps: '15–20 sec', rest: 45, m: ['abs'], a: ['shoulders'],
+    how: ['Kneel and hold the wheel under your shoulders.', 'Lean forward until your hips are straight and your belly is tight.', 'Hold still and keep breathing.'], easy: 'Hold for 5 to 10 seconds.' },
   'superman': { n: 'Superman', img: ['superman-1', 'superman-2'], gear: 'Body', kind: 'reps', sets: 3, reps: '10–12', rest: 45, m: ['lowback'], a: ['glutes', 'shoulders'],
     how: ['Lie face down with your arms stretched out in front.', 'Lift your arms, chest and legs a little off the floor.', 'Hold for two seconds and lower.'] },
   // Bands
@@ -102,19 +113,9 @@ window.EX = {
 window.DAYS = [
   { d: 'Monday', t: 'Push', s: 'Chest, shoulders, triceps', warm: '5 minutes: march on the spot, arm circles, then a light set of the first exercise.', x: ['push-ups', 'bench-press', 'one-arm-press', 'band-fly', 'lateral-raise', 'bench-dip'], c: ['s-chest'] },
   { d: 'Tuesday', t: 'Legs', s: 'Thighs, glutes, calves, abs', warm: '5 minutes: march on the spot, leg swings, then ten squats without weight.', x: ['back-squat', 'db-lunge', 'step-up', 'glute-bridge', 'band-calf', 'crunch'], c: ['s-quad'] },
-  { d: 'Wednesday', t: 'Pull', s: 'Back, biceps, rear shoulders', warm: '5 minutes: march on the spot, shoulder rolls, then a light set of rows.', x: ['pull-up', 'barbell-row', 'db-row', 'band-back-fly', 'barbell-curl', 'hammer-curl'], c: ['s-side'] },
+  { d: 'Wednesday', t: 'Pull', s: 'Back, biceps, rear shoulders', warm: '5 minutes: march on the spot, shoulder rolls, then a light set of rows.', x: ['barbell-row', 'db-row', 'pullover', 'band-back-fly', 'barbell-curl', 'hammer-curl'], c: ['s-side'] },
   { d: 'Thursday', t: 'Cardio and stretch', s: 'Heart, hips, spine', x: ['elliptical'], c: ['s-catcow', 's-child', 's-hip', 's-cobra', 's-cross', 's-calf'] },
-  { d: 'Friday', t: 'Upper body', s: 'Chest, back, arms', warm: '5 minutes: march on the spot, arm circles, then a light set of the first exercise.', x: ['incline-press', 'body-row', 'military-press', 'pullover', 'band-curl', 'kickback'], c: ['s-triceps'] },
-  { d: 'Saturday', t: 'Legs and core', s: 'Hamstrings, thighs, waist, lower back', warm: '5 minutes: march on the spot, hip circles, then a light set of deadlifts.', x: ['rdl', 'sumo-squat', 'seated-calf', 'side-plank', 'leg-raise', 'superman'], c: ['s-hamstring'] },
+  { d: 'Friday', t: 'Upper body', s: 'Chest, back, arms', warm: '5 minutes: march on the spot, arm circles, then a light set of the first exercise.', x: ['incline-press', 'band-row', 'military-press', 'bar-push-ups', 'band-curl', 'kickback'], c: ['s-triceps'] },
+  { d: 'Saturday', t: 'Legs and core', s: 'Hamstrings, thighs, waist, lower back', warm: '5 minutes: march on the spot, hip circles, then a light set of deadlifts.', x: ['rdl', 'sumo-squat', 'seated-calf', 'side-plank', 'ab-wheel', 'superman'], c: ['s-hamstring'] },
   { d: 'Sunday', t: 'Rest and stretch', s: 'Easy full-body stretch', x: [], c: ['s-dog', 's-knees', 's-butterfly', 's-neck', 's-fold'] },
-];
-// Pop-up when a day is opened. Four per weekday, Monday first; a new one each week.
-window.QUOTES = [
-  ['Strong starts are quiet. Do the first set, and the rest will follow.', 'You do not need a perfect week. You need a first day.', 'Muscle is built one honest rep at a time.', 'Your body keeps every promise you make to it.'],
-  ['Strong legs carry you through a long life.', 'Your legs hold your biggest muscles. Look after them and they will look after you.', 'Slow and controlled beats heavy and rushed.', 'Climbing stairs with ease is a goal worth training for.'],
-  ['Stand tall today. A strong back holds up everything else.', 'If a full pull-up is not there yet, lowering slowly will build it.', 'Halfway through the week. Showing up is the hard part, and you just did it.', 'Compare yourself only with last week.'],
-  ['Your heart is a muscle too. Today is its turn.', 'If you can talk but not sing, you are at a good pace.', 'Move for your heart, stretch for your joints, breathe for your mind.', 'Fitness is not a race. Keep a pace you can keep for years.'],
-  ['Finish the week stronger than you started it.', 'A good workout leaves you proud, not broken.', 'Drink some water, pick up the weight, and enjoy it.', 'Small weights lifted often beat big weights lifted once.'],
-  ['A strong core protects your back in everything you do.', 'Train together, and you both get stronger.', 'The best workout is the one you will do again next week.', 'You will never regret the workout you finished.'],
-  ['Rest is training too. Muscles grow while you recover.', 'Sleep well tonight. It is the cheapest way to feel stronger.', 'Be proud of this week, whatever it looked like.', 'Health is a habit you share at home.'],
 ];

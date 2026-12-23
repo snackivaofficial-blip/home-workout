@@ -18,6 +18,7 @@
   const S = window.Store = {
     cloud: !!C, status: auth ? 'saved' : 'local',
     get user() { return auth && auth.email; },
+    get id() { return auth && auth.sub; },
     get name() { return auth && days[NAME]?.note || ''; },
     setName(n) { S.set(NAME, { ex: {}, note: n }); tell(); },
     get days() { return days; },

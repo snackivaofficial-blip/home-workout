@@ -18,3 +18,17 @@ export const wallAt = z => box([0, 1, z + .03], [1.1, 2, .05], wall);
 export const mat = (z0, z1, w = .62) => box([0, -.006, (z0 + z1) / 2], [w, .012, z1 - z0], M('#5b1216', .9));
 export { steel, rubber, red, pad, frame, wood, disc };
 export const v3 = (a,b,c) => v(a,b,c);
+/** ab wheel: two tyres side by side with foam handles, axle along x */
+export const abWheel = (y, z) => { const x = v(1, 0, 0); for (const s of [-1, 1]) { disc([s * .022, y, z], x, y, .036, rubber); disc([s * .022, y, z], x, y * .74, .042, frame); rod([s * .045, y, z], [s * .19, y, z], .0165, rubber); for (const g of [.085, .15]) disc([s * g, y, z], x, .0178, .012, red); } };
+/** pull-up bar with foam grips and curved side arms, hung overhead or lying on the floor; `at` maps the bar's own (across, along, up) to the scene */
+const gripBar = at => {
+  const r = (a, b, t, m) => rod(at(...a), at(...b), t, m);
+  r([-.5, 0, 0], [.5, 0, 0], .015, frame); r([-.3, .4, 0], [.3, .4, 0], .02, rubber);
+  for (const s of [-1, 1]) {
+    r([s * .34, 0, 0], [s * .5, 0, 0], .019, rubber); r([s * .08, 0, 0], [s * .22, 0, 0], .019, rubber);
+    const arc = t => [s * (.25 + .05 * Math.sin(t * Math.PI)), t * .4, .13 * Math.sin(t * Math.PI)];
+    for (let i = 0; i < 12; i++) r(arc(i / 12), arc((i + 1) / 12), i > 1 && i < 10 ? .02 : .015, i > 1 && i < 10 ? rubber : frame);
+  }
+};
+export const overheadBar = y => { gripBar((x, a, u) => [x, y + a * .55, a * .8 + u * .3]); };
+export const floorBar = z => gripBar((x, a, u) => [x, .022 + u, z + .2 - a]);

@@ -2,7 +2,7 @@
   const $ = (q, r = document) => r.querySelector(q);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const MUSCLE = { neck: 'Neck', traps: 'Upper back and neck', shoulders: 'Shoulders', chest: 'Chest', back: 'Back', lowback: 'Lower back', biceps: 'Biceps', triceps: 'Triceps', forearms: 'Forearms', abs: 'Abs', obliques: 'Waist', glutes: 'Glutes', quads: 'Front thighs', hams: 'Hamstrings', inner: 'Inner thighs', calves: 'Calves' };
-  const GEAR = ['All', 'Body', 'Dumbbells', 'Barbell', 'Bands', 'Pull-up bar', 'Bench', 'Elliptical', 'Stretch'];
+  const GEAR = ['All', 'Body', 'Dumbbells', 'Barbell', 'Bands', 'Push-up bar', 'Ab wheel', 'Bench', 'Elliptical', 'Stretch'];
   const AMOUNT = { lift: 'reps', reps: 'reps', hold: 'sec', time: 'min' };
 
   // ---- dates (local time, weeks start on Monday) ----
@@ -79,16 +79,11 @@
   }
 
   // ---- health message, shown when a day is opened ----
-  function quote(d) {
-    const day = parse(d), week = Math.floor(Math.round(Date.UTC(day.getFullYear(), day.getMonth(), day.getDate()) / 864e5 + 3) / 7), list = QUOTES[wd(day)];
-    show(`<div class="quote-pop"><p class="when">${DAYS[wd(day)].d}</p><p class="say">${esc(list[week % list.length])}</p><button class="btn" data-act="close" autofocus>Let’s go</button></div>`);
-  }
-
   // ---- library ----
   const dayOf = id => DAYS.find(d => d.x.includes(id) || d.c.includes(id))?.d || 'Extra, to swap in';
   const addDate = () => st.addTo || today();
   function library() {
-    const list = Object.entries(EX).filter(([, e]) => (st.gear === 'All' || e.gear === st.gear || (st.gear === 'Bench' && e.bench)));
+    const list = Object.entries(EX).filter(([, e]) => !e.off && (st.gear === 'All' || e.gear === st.gear || (st.gear === 'Bench' && e.bench)));
     const d = addDate();
     return `<div class="libhead"><div><h2>${st.addTo ? 'Choose what you did' : 'Exercises'}</h2><p class="sub">Tap a picture to see how to do it and add it to your log for ${d === today() ? 'today' : fmt(d, { weekday: 'long', month: 'long', day: 'numeric' })}.</p></div>${st.addTo ? '<button class="btn" data-act="doneadd">Done</button>' : ''}</div><div class="chips" role="group" aria-label="Filter by equipment">${GEAR.map(g => `<button data-act="gear" data-g="${g}" aria-pressed="${g === st.gear}">${g === 'Body' ? 'Body weight' : g}</button>`).join('')}</div>
       <div class="grid">${list.map(([id, e]) => `<button class="tile${count(d, [id]) ? ' did' : ''}" data-act="open" data-id="${id}">${pics(e)}<b>${esc(e.n)}</b><span>${names(e.m)}</span><span class="on-day">${count(d, [id]) ? '✓ In your log' : dayOf(id)}</span></button>`).join('')}</div>`;
@@ -148,11 +143,11 @@
   };
 
   // ---- account dialog ----
-  // Ask once per visit, when the online log has loaded and holds no name yet.
-  let asked = false;
+  // Ask once per phone and account, when the online log has loaded and holds no name yet.
   function askName() {
-    if (asked || dlg.open || !Store.user || Store.status !== 'saved' || Store.name) return;
-    asked = true; nameDialog();
+    if (dlg.open || !Store.user || Store.status !== 'saved' || Store.name) return;
+    const k = 'hw.asked.' + Store.id; if (localStorage.getItem(k)) return;
+    localStorage.setItem(k, 1); nameDialog();
   }
   function nameDialog() {
     show(`<h2>What is your first name?</h2><p>It goes at the top of the page, so you can see whose log is open.</p><form id="name">
@@ -199,7 +194,7 @@
     const b = ev.target.closest('button'); if (!b) return;
     if (b.dataset.view) { st.addTo = null; st.view = b.dataset.view; render(); scrollTo(0, 0); return; }
     const box = b.closest('.logger'), A = {
-      day() { st.date = b.dataset.d; st.asToday = false; render(); quote(st.date); },
+      day() { st.date = b.dataset.d; st.asToday = false; render(); },
       week() { st.date = key(add(parse(st.date), +b.dataset.n)); st.asToday = false; render(); },
       astoday() { st.asToday = true; render(); },
       tick() { const { id, date } = box.dataset, i = +b.dataset.i; update(id, date, s => { s[i] = s[i] ? null : rowVals(box, i, EX[id]); }); },
@@ -209,7 +204,7 @@
       open() { const id = b.dataset.id, e = EX[id], d = b.dataset.date || addDate(); show(`${pics(e)}<h2>${esc(e.n)}</h2><p class="dose"><b>${dose(e)}</b>${e.rest ? `<span>rest ${e.rest} sec</span>` : ''}<span>${gear(e)}</span><span>${dayOf(id)}</span></p>${info(e)}${muscles(e)}<div class="addlog"><h3>Add to my log, ${d === today() ? 'today' : fmt(d, { weekday: 'short', month: 'short', day: 'numeric' })}</h3>${logger(id, d)}<button class="btn" data-act="close">Done</button></div>`); dlg.scrollTop = 0; },
       month() { const [y, m] = st.month.split('-').map(Number); st.month = key(new Date(y, m - 1 + +b.dataset.n, 1)).slice(0, 7); render(); },
       pick() { st.pick = b.dataset.d; render(); },
-      goto() { st.date = b.dataset.d; st.asToday = false; st.view = 'plan'; render(); scrollTo(0, 0); quote(st.date); },
+      goto() { st.date = b.dataset.d; st.asToday = false; st.view = 'plan'; render(); scrollTo(0, 0); },
       account() { accountDialog(); },
       name() { nameDialog(); },
       forgot() { accountDialog({ mode: 'forgot', email: $('#auth').elements.email.value }); },
@@ -233,5 +228,4 @@
   Store.onChange(() => { if (dlg.open) stale = true; if (dlg.open || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) account(); else render(); askName(); });
   addEventListener('pagehide', () => document.activeElement?.blur?.());
   render();
-  quote(st.date);
 })();
