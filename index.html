@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#123a7a">
+<title>Home workout</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Home workout</h1>
+    <nav aria-label="Main">
+      <button data-view="plan">Plan</button>
+      <button data-view="library">Exercises</button>
+      <button data-view="log">My log</button>
+    </nav>
+    <button class="account" data-act="account"></button>
+  </div>
+</header>
+<main class="wrap" id="main"></main>
+<footer class="wrap">
+  <p>Stop if you feel sharp pain, chest pain or dizziness. Check with a doctor first if you are pregnant, injured or have a heart condition.</p>
+  <p>Strength drawings by <a href="https://github.com/everkinetic/data">Everkinetic</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Muscle map shapes from react-body-highlighter, MIT.</p>
+</footer>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="body.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

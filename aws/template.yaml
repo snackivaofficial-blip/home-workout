@@ -1,0 +1,167 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Private workout log for the home-workout page. Two sign-ins, one small table.
+Parameters:
+  SiteOrigin:
+    Type: String
+    Default: https://snackivaofficial-blip.github.io
+    Description: Only a page at this address may use the log.
+Resources:
+  Users:
+    Type: AWS::Cognito::UserPool
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      UserPoolName: home-workout
+      UsernameAttributes: [email]
+      AutoVerifiedAttributes: [email]
+      # Nobody can sign up from the page. Accounts are only made by the owner.
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: true
+        InviteMessageTemplate:
+          EmailSubject: Your home workout sign-in
+          EmailMessage: 'Open the workout page and sign in with this email address. Your temporary password is: {####} (account {username})'
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 10
+          RequireLowercase: true
+          RequireNumbers: true
+          RequireUppercase: false
+          RequireSymbols: false
+          TemporaryPasswordValidityDays: 30
+      AccountRecoverySetting:
+        RecoveryMechanisms: [{ Name: verified_email, Priority: 1 }]
+  Client:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref Users
+      ClientName: page
+      GenerateSecret: false
+      ExplicitAuthFlows: [ALLOW_USER_PASSWORD_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
+      PreventUserExistenceErrors: ENABLED
+      AccessTokenValidity: 1
+      RefreshTokenValidity: 365
+      TokenValidityUnits: { AccessToken: hours, RefreshToken: days }
+  Table:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: user, AttributeType: S }
+        - { AttributeName: day, AttributeType: S }
+      KeySchema:
+        - { AttributeName: user, KeyType: HASH }
+        - { AttributeName: day, KeyType: RANGE }
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement: [{ Effect: Allow, Principal: { Service: lambda.amazonaws.com }, Action: 'sts:AssumeRole' }]
+      Policies:
+        - PolicyName: log
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - { Effect: Allow, Action: ['dynamodb:Query', 'dynamodb:PutItem'], Resource: !GetAtt Table.Arn }
+              - { Effect: Allow, Action: ['logs:CreateLogStream', 'logs:PutLogEvents'], Resource: !Sub '${Logs.Arn}' }
+  Logs:
+    Type: AWS::Logs::LogGroup
+    Properties: { RetentionInDays: 14 }
+  Function:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.13
+      Handler: index.handler
+      Role: !GetAtt Role.Arn
+      Timeout: 10
+      MemorySize: 256
+      LoggingConfig: { LogGroup: !Ref Logs }
+      Environment: { Variables: { TABLE: !Ref Table } }
+      Code:
+        ZipFile: |
+          import json, os, re, boto3
+          from boto3.dynamodb.conditions import Key, Attr
+          table = boto3.resource('dynamodb').Table(os.environ['TABLE'])
+
+          def reply(code, body):
+              return {'statusCode': code, 'headers': {'content-type': 'application/json'}, 'body': json.dumps(body)}
+
+          def handler(event, context):
+              # The gateway has already checked the sign-in. The user id comes only from it.
+              user = event['requestContext']['authorizer']['jwt']['claims']['sub']
+              if event['routeKey'] == 'GET /log':
+                  days, args = {}, {'KeyConditionExpression': Key('user').eq(user)}
+                  while True:
+                      page = table.query(**args)
+                      days.update({i['day']: json.loads(i['rec']) for i in page['Items']})
+                      if 'LastEvaluatedKey' not in page:
+                          return reply(200, {'days': days})
+                      args['ExclusiveStartKey'] = page['LastEvaluatedKey']
+              day, raw = event['pathParameters']['day'], event.get('body') or ''
+              if not re.fullmatch(r'\d{4}-\d\d-\d\d', day) or len(raw) > 20000:
+                  return reply(400, {'error': 'bad request'})
+              try:
+                  rec = json.loads(raw)
+                  rec = {'ex': dict(rec['ex']), 'note': str(rec.get('note', ''))[:500], 'u': int(rec['u'])}
+              except (ValueError, KeyError, TypeError):
+                  return reply(400, {'error': 'bad record'})
+              try:  # an older edit never replaces a newer one
+                  table.put_item(Item={'user': user, 'day': day, 'u': rec['u'], 'rec': json.dumps(rec)},
+                                 ConditionExpression=Attr('u').not_exists() | Attr('u').lte(rec['u']))
+              except table.meta.client.exceptions.ConditionalCheckFailedException:
+                  pass
+              return reply(200, {'ok': True})
+  Api:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: home-workout
+      ProtocolType: HTTP
+      CorsConfiguration:
+        AllowOrigins: [!Ref SiteOrigin]
+        AllowMethods: [GET, PUT]
+        AllowHeaders: [authorization, content-type]
+        MaxAge: 86400
+  SignedIn:
+    Type: AWS::ApiGatewayV2::Authorizer
+    Properties:
+      ApiId: !Ref Api
+      Name: signed-in
+      AuthorizerType: JWT
+      IdentitySource: ['$request.header.Authorization']
+      JwtConfiguration:
+        Audience: [!Ref Client]
+        Issuer: !Sub 'https://cognito-idp.${AWS::Region}.amazonaws.com/${Users}'
+  Integration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref Api
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt Function.Arn
+      PayloadFormatVersion: '2.0'
+  ReadRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties: { ApiId: !Ref Api, RouteKey: 'GET /log', AuthorizationType: JWT, AuthorizerId: !Ref SignedIn, Target: !Sub 'integrations/${Integration}' }
+  WriteRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties: { ApiId: !Ref Api, RouteKey: 'PUT /log/{day}', AuthorizationType: JWT, AuthorizerId: !Ref SignedIn, Target: !Sub 'integrations/${Integration}' }
+  Stage:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref Api
+      StageName: $default
+      AutoDeploy: true
+      DefaultRouteSettings: { ThrottlingRateLimit: 10, ThrottlingBurstLimit: 20 }
+  Permission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref Function
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub 'arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*'
+Outputs:
+  Region: { Value: !Ref 'AWS::Region' }
+  UserPoolId: { Value: !Ref Users }
+  ClientId: { Value: !Ref Client }
+  ApiUrl: { Value: !GetAtt Api.ApiEndpoint }
