@@ -3,6 +3,7 @@
 A 7-day home routine with a picture for every exercise, and a private workout log for two people.
 
 - **Page:** plain HTML, CSS and JavaScript. No build step. Open `index.html` through any web server.
+- **Publish a change:** GitHub Pages serves the `gh-pages` branch. After pushing to `main`, run `git push origin main:gh-pages`.
 - **Change the plan:** edit `data.js`. `EX` holds the exercises and `DAYS` holds the week.
 - **Online log:** see [aws/README.md](aws/README.md). Until it is set up, workouts stay on the phone.
 - **Stretch and elliptical pictures:** drawn by `python3 tools/draw-stretches.py`.
