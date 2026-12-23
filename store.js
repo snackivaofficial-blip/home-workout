@@ -1,4 +1,5 @@
 // Keeps the workout log on the phone, and syncs it to AWS when signed in.
+// The person's first name is kept the same way, as the note of the made-up date 0000-00-00.
 // One record per date: { ex: { exerciseId: [[amount, weight, unit], ...] }, note, u: lastChangedMs }
 (() => {
   const C = window.CLOUD;
@@ -6,6 +7,7 @@
   const write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
   let auth = C ? read('hw.auth', null) : null;       // { sub, email, id, access, refresh, exp }
   let days, dirty, timer, busy = null;
+  const NAME = '0000-00-00';
   const listeners = [];
   const owner = () => auth ? auth.sub : 'local';
   const load = () => { days = read('hw.days.' + owner(), {}); dirty = read('hw.dirty.' + owner(), []); };
@@ -16,6 +18,8 @@
   const S = window.Store = {
     cloud: !!C, status: auth ? 'saved' : 'local',
     get user() { return auth && auth.email; },
+    get name() { return auth && days[NAME]?.note || ''; },
+    setName(n) { S.set(NAME, { ex: {}, note: n }); tell(); },
     get days() { return days; },
     onChange: f => listeners.push(f),
     day: d => days[d] || { ex: {}, note: '' },

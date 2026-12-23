@@ -122,6 +122,7 @@
     account();
   }
   function account() {
+    $('h1').textContent = document.title = (Store.name ? Store.name + '’s' : 'Puli’s Family') + ' Home Workout';
     $('.account').textContent = !Store.cloud ? 'Saved on this phone' : !Store.user ? 'Sign in' : { saving: 'Saving…', saved: 'Saved online', offline: 'Offline, will retry', signin: 'Sign in again' }[Store.status];
   }
   const toast = m => { const t = $('#toast'); t.textContent = m; t.className = 'show'; clearTimeout(toast.t); toast.t = setTimeout(() => t.className = '', 3500); };
@@ -147,12 +148,22 @@
   };
 
   // ---- account dialog ----
+  // Ask once per visit, when the online log has loaded and holds no name yet.
+  let asked = false;
+  function askName() {
+    if (asked || dlg.open || !Store.user || Store.status !== 'saved' || Store.name) return;
+    asked = true; nameDialog();
+  }
+  function nameDialog() {
+    show(`<h2>What is your first name?</h2><p>It goes at the top of the page, so you can see whose log is open.</p><form id="name">
+      <label>First name<input name="first" autocomplete="given-name" maxlength="20" value="${esc(Store.name)}" required></label><button class="btn">Save name</button></form>`);
+  }
   function accountDialog(step = {}) {
     const units = `<fieldset><legend>Weights in</legend>${['lb', 'kg'].map(u => `<label><input type="radio" name="unit" value="${u}"${u === unit ? ' checked' : ''}> ${u}</label>`).join('')}</fieldset>`;
     if (!Store.cloud) return show(`<h2>Your log</h2><p>Workouts are saved on this phone only. Online saving with your own sign-in is not switched on yet.</p>${units}`);
     if (Store.user && Store.status !== 'signin') {
       const n = Store.localCount();
-      return show(`<h2>Your account</h2><p>Signed in as ${esc(Store.user)}. Only you can see your log.</p>
+      return show(`<h2>Your account</h2><p>Signed in as ${esc(Store.name || Store.user)}. Only you can see your log. <button data-act="name">${Store.name ? 'Change name' : 'Add your name'}</button></p>
         ${n ? `<p>This phone has ${n} ${n === 1 ? 'day' : 'days'} saved from before you signed in. <button data-act="adopt">Add to my account</button></p>` : ''}${units}<button class="btn quiet" data-act="signout">Sign out</button>`);
     }
     const f = { in: ['Sign in', `<label>Password<input name="password" type="password" autocomplete="current-password" required></label>`, 'Sign in', '<button type="button" class="link" data-act="forgot">Forgot your password?</button>'],
@@ -164,6 +175,11 @@
       <p class="err" role="alert"></p><button class="btn">${f[2]}</button>${f[3]}</form>`);
   }
   document.addEventListener('submit', async ev => {
+    if (ev.target.id === 'name') {
+      ev.preventDefault();
+      const n = ev.target.elements.first.value.trim(); if (!n) return;
+      Store.setName(n); dlg.close(); account(); return;
+    }
     if (ev.target.id !== 'auth') return;
     ev.preventDefault();
     const f = ev.target, b = $('.btn', f), v = n => f.elements[n]?.value ?? '', email = v('email').trim().toLowerCase(), mode = f.dataset.mode;
@@ -173,7 +189,7 @@
       if (mode === 'reset') await Store.reset(email, v('code').trim(), v('password'));
       const r = mode === 'first' ? await Store.firstPassword(email, v('password'), f.dataset.session) : await Store.signIn(email, v('password'));
       if (r.session) return accountDialog({ mode: 'first', email, session: r.session });
-      render(); Store.localCount() ? accountDialog() : dlg.close(); toast('You are signed in.');
+      render(); Store.localCount() ? accountDialog() : dlg.close(); toast('You are signed in.'); askName();
     } catch (e) { $('.err', f).textContent = e.message; } finally { b.disabled = false; }
   });
 
@@ -195,6 +211,7 @@
       pick() { st.pick = b.dataset.d; render(); },
       goto() { st.date = b.dataset.d; st.asToday = false; st.view = 'plan'; render(); scrollTo(0, 0); quote(st.date); },
       account() { accountDialog(); },
+      name() { nameDialog(); },
       forgot() { accountDialog({ mode: 'forgot', email: $('#auth').elements.email.value }); },
       async adopt() { b.disabled = true; await Store.adoptLocal(); accountDialog(); toast('Added to your account.'); },
       async signout() { b.disabled = true; if (await Store.signOut()) { dlg.close(); render(); } else { b.disabled = false; toast('Some workouts are not saved online yet. Connect to the internet, then sign out.'); } },
@@ -211,9 +228,9 @@
     if (had) update(id, date, s => { s[i] = rowVals(box, i, EX[id]); if (x.dataset.f === '1' && !x.value) s[i][1] = 0; });
     else if (x.dataset.f === (EX[id].kind === 'lift' ? '1' : '0') && num(x.value)) update(id, date, s => { s[i] = rowVals(box, i, EX[id]); });
   });
-  dlg.addEventListener('close', () => { if (st.view === 'plan') { if (stale) { stale = false; render(); } } else { const y = scrollY; render(); scrollTo(0, y); } });
+  dlg.addEventListener('close', () => { if (st.view === 'plan') { if (stale) { stale = false; render(); } } else { const y = scrollY; render(); scrollTo(0, y); } askName(); });
   let stale = false;
-  Store.onChange(() => { if (dlg.open) stale = true; if (dlg.open || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) account(); else render(); });
+  Store.onChange(() => { if (dlg.open) stale = true; if (dlg.open || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) account(); else render(); askName(); });
   addEventListener('pagehide', () => document.activeElement?.blur?.());
   render();
   quote(st.date);
