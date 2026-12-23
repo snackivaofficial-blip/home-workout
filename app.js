@@ -20,7 +20,7 @@
   const body = (m, a = [], cls = '') => `<svg class="body ${cls}" viewBox="0 0 212 222" role="img" aria-label="Muscles worked: ${esc(m.concat(a).map(x => MUSCLE[x]).join(', '))}">` +
     BODY.map((side, i) => `<g transform="translate(${i * 110 + 1} 1)">${side.map(([k, d]) => `<path d="${d}" class="${m.includes(k) ? 'm' : a.includes(k) ? 'a' : ''}"/>`).join('')}</g>`).join('') + '</svg>';
   const pics = e => `<div class="pics n${e.img.length}">` + e.img.map((f, i) =>
-    `<figure><img src="img/${f}.svg" alt="${esc(e.n)}, ${e.img.length > 1 ? (i ? 'finish' : 'start') + ' position' : 'position to hold'}" loading="lazy">${e.img.length > 1 ? `<figcaption>${i + 1}</figcaption>` : ''}</figure>`).join('') + '</div>';
+    `<figure><img src="img/${f}.webp" alt="${esc(e.n)}, ${e.img.length > 1 ? (i ? 'finish' : 'start') + ' position' : 'position to hold'}" loading="lazy">${e.img.length > 1 ? `<figcaption>${i + 1}</figcaption>` : ''}</figure>`).join('') + '</div>';
   const gear = e => e.gear === 'Stretch' ? 'Stretch' : [e.gear === 'Body' ? (e.bench ? '' : 'No equipment') : e.gear, e.bench ? 'Bench' : ''].filter(Boolean).join(' + ');
   const dose = e => (e.sets > 1 ? `${e.sets} × ` : '') + e.reps;
   const names = a => a.map(x => MUSCLE[x]).join(', ');

@@ -1,0 +1,14 @@
+<!doctype html><body style="margin:0;background:#151515"><script src="http://127.0.0.1:8099/data.js"></script><script type="module">
+import * as G from './engine.js'; import { POSES } from './poses.js'; import * as P from './props.js';
+const c2 = document.createElement('canvas');
+window.ids = Object.keys(POSES); window.missing = Object.keys(EX).filter(k => !POSES[k]);
+window.make = (id, size = 720, q = .86) => {
+  const S = POSES[id], e = EX[id], out = [], notes = []; G.paint(e.m, e.a);
+  let b = null;
+  S.f.forEach(([p, d], i) => { P.clear(); G.report.length = 0; const o = G.pose(p); d(o); const x = G.extents(S.az, S.el); notes.push([...G.report, 'low ' + (o.low * 100).toFixed(1)].join('; ')); b = b ? { ...x, o: x.o.map((n, k) => k % 2 ? Math.max(n, b.o[k]) : Math.min(n, b.o[k])) } : x; });
+  const [l, r, t0, t1, f0, f1] = b.o, w = r - l, h = t1 - t0, mid = (a, c) => (a + c) / 2, at = b.R.clone().multiplyScalar(mid(l, r)).addScaledVector(b.U, mid(t0, t1)).addScaledVector(b.F, mid(f0, f1)), H = Math.max(w, h) * 1.14;
+  G.renderer.setSize(size, size);
+  S.f.forEach(([p, d]) => { P.clear(); d(G.pose(p)); G.shoot({ az: S.az, el: S.el, at: at.toArray(), h: H }); const cw = Math.round(size * Math.min(1, (w + .24) / H)), ch = Math.round(size * Math.min(1, (h + .22) / H)); c2.width = cw; c2.height = ch; c2.getContext('2d').drawImage(G.renderer.domElement, (size - cw) / 2, (size - ch) / 2, cw, ch, 0, 0, cw, ch); const g = c2.getContext('2d'), m = size * .05 / H; g.globalCompositeOperation = 'destination-out'; for (const [x0, y0, x1, y1] of [[0, 0, m, 0], [cw, 0, cw - m, 0], [0, 0, 0, m], [0, ch, 0, ch - m]]) { const k = g.createLinearGradient(x0, y0, x1, y1); k.addColorStop(0, '#000'); k.addColorStop(1, 'transparent'); g.fillStyle = k; g.fillRect(0, 0, cw, ch); } g.globalCompositeOperation = 'source-over'; out.push([c2.toDataURL('image/webp', q), cw, ch]); });
+  return { out, notes };
+};
+window.ready = 1;</script>
