@@ -92,6 +92,7 @@ fieldset { border: 0; padding: 0; margin: 16px 0; display: flex; gap: 20px; alig
 footer { padding: 16px 0 32px; font-size: .875rem; color: var(--soft); border-top: 1px solid var(--line); } footer p { max-width: 90ch; } footer a { color: inherit; }
 
 @media (max-width: 1080px) { .ex { grid-template-columns: minmax(0, 1fr) 232px; } .ex .pics { grid-column: 1 / -1; border: 0; border-bottom: 1px solid var(--line); } .pics img { height: 210px; } }
+@media (max-width: 400px) { h1 { font-size: 1.0625rem !important; } }
 @media (max-width: 760px) {
   .top .wrap { flex-wrap: wrap; gap: 0 12px; padding-top: 6px; } h1 { font-size: 1.25rem; } nav { order: 3; width: 100%; padding-bottom: 8px; } nav button { flex: 1; padding: 0; }
   .plan, .logpage { grid-template-columns: minmax(0, 1fr); gap: 18px; } aside { position: static; }
