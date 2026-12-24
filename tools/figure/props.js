@@ -32,3 +32,9 @@ const gripBar = at => {
 };
 export const overheadBar = y => { gripBar((x, a, u) => [x, y + a * .55, a * .8 + u * .3]); };
 export const floorBar = z => gripBar((x, a, u) => [x, .022 + u, z + .2 - a]);
+/** skipping rope from the left handle, over or under the body by `rise`, to the right handle */
+export const skippingRope = ([x, y, z], rise, reach) => {
+  const n = 40, at = i => { const t = i / n * Math.PI, c = Math.cos(t), s = Math.sin(t) ** .7; return [Math.sign(c) * Math.abs(c) ** .7 * (x + .07), y + rise * s, z + (reach - z) * s]; };
+  for (let i = 0; i < n; i++) rod(at(i), at(i + 1), .007, band);
+  for (const s of [-1, 1]) rod([s * (x - .06), y, z], [s * (x + .07), y, z], .015, rubber);
+};

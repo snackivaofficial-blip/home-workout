@@ -91,6 +91,8 @@ window.EX = {
   // Cardio
   'elliptical': { n: 'Elliptical', img: ['elliptical-1', 'elliptical-2'], gear: 'Elliptical', kind: 'time', sets: 1, reps: '30–40 min', m: ['quads', 'glutes'], a: ['hams', 'calves', 'back', 'triceps'],
     how: ['Stand tall with your whole foot on each pedal. Do not lean on the handles.', 'Start easy for 5 minutes, then go fast enough that you can talk but not sing.', 'Slow down for the last 5 minutes.'], easy: 'Start with 15 minutes and add 5 each week.' },
+  'skip-rope': { n: 'Skipping rope', img: ['skip-rope-1', 'skip-rope-2'], gear: 'Skipping rope', kind: 'hold', sets: 5, reps: '30–60 sec', rest: 30, m: ['calves'], a: ['quads', 'shoulders', 'forearms'],
+    how: ['Stand tall with your elbows close to your sides and the rope behind your heels.', 'Turn the rope with your wrists, not your arms.', 'Jump just high enough to clear the rope and land softly on the balls of your feet.'], easy: 'Do the same small jumps without the rope, or step over it one foot at a time.', care: 'Wear shoes and check the space above and around you. Skip this one if your knees or ankles hurt.' },
   // Stretches
   's-chest': { n: 'Chest opener', img: ['s-chest-1'], gear: 'Stretch', kind: 'hold', sets: 2, reps: '30 sec', m: ['chest', 'shoulders'], a: [], how: ['Clasp your hands behind your back.', 'Straighten your arms and lift your chest.'] },
   's-quad': { n: 'Standing quad stretch', img: ['s-quad-1'], gear: 'Stretch', kind: 'hold', sets: 2, reps: '30 sec each side', m: ['quads'], a: [], how: ['Hold a wall and pull one heel towards your bottom.', 'Keep your knees close together.'] },
@@ -114,7 +116,7 @@ window.DAYS = [
   { d: 'Monday', t: 'Push', s: 'Chest, shoulders, triceps', warm: '5 minutes: march on the spot, arm circles, then a light set of the first exercise.', x: ['push-ups', 'bench-press', 'one-arm-press', 'band-fly', 'lateral-raise', 'bench-dip'], c: ['s-chest'] },
   { d: 'Tuesday', t: 'Legs', s: 'Thighs, glutes, calves, abs', warm: '5 minutes: march on the spot, leg swings, then ten squats without weight.', x: ['back-squat', 'db-lunge', 'step-up', 'glute-bridge', 'band-calf', 'crunch'], c: ['s-quad'] },
   { d: 'Wednesday', t: 'Pull', s: 'Back, biceps, rear shoulders', warm: '5 minutes: march on the spot, shoulder rolls, then a light set of rows.', x: ['barbell-row', 'db-row', 'pullover', 'band-back-fly', 'barbell-curl', 'hammer-curl'], c: ['s-side'] },
-  { d: 'Thursday', t: 'Cardio and stretch', s: 'Heart, hips, spine', x: ['elliptical'], c: ['s-catcow', 's-child', 's-hip', 's-cobra', 's-cross', 's-calf'] },
+  { d: 'Thursday', t: 'Cardio and stretch', s: 'Heart, hips, spine', x: ['elliptical', 'skip-rope'], c: ['s-catcow', 's-child', 's-hip', 's-cobra', 's-cross', 's-calf'] },
   { d: 'Friday', t: 'Upper body', s: 'Chest, back, arms', warm: '5 minutes: march on the spot, arm circles, then a light set of the first exercise.', x: ['incline-press', 'band-row', 'military-press', 'bar-push-ups', 'band-curl', 'kickback'], c: ['s-triceps'] },
   { d: 'Saturday', t: 'Legs and core', s: 'Hamstrings, thighs, waist, lower back', warm: '5 minutes: march on the spot, hip circles, then a light set of deadlifts.', x: ['rdl', 'sumo-squat', 'seated-calf', 'side-plank', 'ab-wheel', 'superman'], c: ['s-hamstring'] },
   { d: 'Sunday', t: 'Rest and stretch', s: 'Easy full-body stretch', x: [], c: ['s-dog', 's-knees', 's-butterfly', 's-neck', 's-fold'] },

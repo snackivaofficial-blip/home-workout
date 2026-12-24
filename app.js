@@ -2,7 +2,7 @@
   const $ = (q, r = document) => r.querySelector(q);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const MUSCLE = { neck: 'Neck', traps: 'Upper back and neck', shoulders: 'Shoulders', chest: 'Chest', back: 'Back', lowback: 'Lower back', biceps: 'Biceps', triceps: 'Triceps', forearms: 'Forearms', abs: 'Abs', obliques: 'Waist', glutes: 'Glutes', quads: 'Front thighs', hams: 'Hamstrings', inner: 'Inner thighs', calves: 'Calves' };
-  const GEAR = ['All', 'Body', 'Dumbbells', 'Barbell', 'Bands', 'Push-up bar', 'Ab wheel', 'Bench', 'Elliptical', 'Stretch'];
+  const GEAR = ['All', 'Body', 'Dumbbells', 'Barbell', 'Bands', 'Push-up bar', 'Ab wheel', 'Bench', 'Elliptical', 'Skipping rope', 'Stretch'];
   const AMOUNT = { lift: 'reps', reps: 'reps', hold: 'sec', time: 'min' };
 
   // ---- dates (local time, weeks start on Monday) ----
