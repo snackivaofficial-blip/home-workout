@@ -36,7 +36,7 @@
   function logger(id, date) {
     const e = EX[id], done = Store.day(date).ex[id] || [], ld = last(id, date), prev = ld ? Store.days[ld].ex[id] : [];
     const n = Math.max(e.sets, done.length);
-    const first = parseInt(e.reps);
+    const first = parseInt(e.reps), best = isBest(id, date);
     return `<div class="logger" data-id="${id}" data-date="${date}">
       ${Array.from({ length: n }, (_, i) => {
         const s = done[i], p = prev[i] || prev.filter(Boolean).pop() || [];
@@ -44,9 +44,33 @@
         <label><input inputmode="numeric" data-f="0" data-i="${i}" value="${s ? s[0] : ''}" placeholder="${p[0] || first}" aria-label="Set ${i + 1} ${AMOUNT[e.kind]}">${AMOUNT[e.kind]}</label>
         ${e.kind === 'lift' ? `<label><input inputmode="decimal" data-f="1" data-i="${i}" value="${s && s[1] ? conv(s[1], s[2]) : ''}" placeholder="${conv(p[1], p[2]) || '0'}" aria-label="Set ${i + 1} weight in ${unit}">${unit}</label>` : ''}</div>`;
       }).join('')}
-      <p class="prev">${ld ? `Last time, ${fmt(ld, { month: 'short', day: 'numeric' })}: ${prev.filter(Boolean).map(s => setText(e, s)).join(', ')}` : 'Tap a number when you finish that set.'}</p></div>`;
+      <p class="prev">${ld ? `Last time, ${fmt(ld, { month: 'short', day: 'numeric' })}: ${prev.filter(Boolean).map(s => setText(e, s)).join(', ')}` : 'Tap a number when you finish that set.'}</p>${best ? `<p class="pb">★ Personal best: ${setText(e, best.s)}</p>` : ''}</div>`;
   }
   const count = (d, ids) => { const r = Store.day(d); return ids.filter(i => r.ex[i]?.some(Boolean)).length; };
+
+  // ---- personal bests and streak ----
+  const worked = d => Object.values(Store.days[d]?.ex || {}).some(s => s.some(Boolean));
+  const pounds = s => !s[1] ? 0 : s[2] === 'kg' ? s[1] * 2.20462 : s[1];
+  // Heavier wins, then more reps. Without a weight, the bigger amount wins.
+  const beats = (e, s, t) => e.kind !== 'lift' ? s[0] > t[0] : Math.abs(pounds(s) - pounds(t)) > .3 ? pounds(s) > pounds(t) : s[0] > t[0];
+  const top = (e, sets) => (sets || []).filter(Boolean).reduce((b, s) => !b || beats(e, s, b) ? s : b, null);
+  // Every day this exercise was logged, oldest first: { d, s: best set that day, pb: it beat all earlier days }
+  function history(id) {
+    let best = null;
+    return Object.keys(Store.days).filter(d => Store.days[d].ex[id]?.some(Boolean)).sort().map(d => {
+      const s = top(EX[id], Store.days[d].ex[id]), pb = !!best && beats(EX[id], s, best);
+      if (!best || pb) best = s;
+      return { d, s, pb };
+    });
+  }
+  const isBest = (id, date) => EX[id].gear !== 'Stretch' && history(id).find(h => h.d === date && h.pb);
+  function streak() {
+    const t = today(), days = Object.keys(Store.days).filter(d => d <= t && worked(d)).sort();
+    let n = 0, max = 0, prev = null;
+    const joined = (a, b) => { let d = add(parse(a), 1); while (key(d) < b) { if (wd(d) !== 6) return false; d = add(d, 1); } return true; };
+    for (const d of days) { n = prev && joined(prev, d) ? n + 1 : 1; max = Math.max(max, n); prev = d; }
+    return { now: prev && (prev === t || joined(prev, t)) ? n : 0, top: max };
+  }
 
   // ---- plan ----
   function plan() {
@@ -96,17 +120,76 @@
     const active = wk.filter(d => Object.values(Store.day(d).ex).some(s => s.some(Boolean))).length;
     const sets = wk.reduce((n, d) => n + Object.values(Store.day(d).ex).flat().filter(Boolean).length, 0);
     const r = Store.day(st.pick), ids = Object.keys(r.ex).filter(i => EX[i] && r.ex[i].some(Boolean));
-    const best = {};
-    for (const d of Object.values(Store.days)) for (const [i, ss] of Object.entries(d.ex)) if (EX[i]?.kind === 'lift') for (const s of ss) if (s && s[1]) { const w = conv(s[1], s[2]); if (!best[i] || w > best[i][0]) best[i] = [w, s[0]]; }
-    const B = Object.entries(best).sort((p, q) => EX[p[0]].n.localeCompare(EX[q[0]].n));
-    return `<div class="logpage"><section><h2>My log</h2><p class="sub">This week: ${active} of 7 days active, ${sets} ${sets === 1 ? 'set' : 'sets'} done.</p>
+    const run = streak();
+    return `<div class="logpage"><section><h2>My log</h2>
+      <dl class="stats"><div><dt>Streak</dt><dd>${run.now} <small>${run.now === 1 ? 'day' : 'days'}</small></dd></div><div><dt>Longest</dt><dd>${run.top} <small>${run.top === 1 ? 'day' : 'days'}</small></dd></div><div><dt>This week</dt><dd>${active} <small>of 7 days</small></dd></div></dl>
+      <p class="hint">${sets} ${sets === 1 ? 'set' : 'sets'} done this week. A Sunday off does not break your streak.</p>
       <div class="weekbar"><button data-act="month" data-n="-1" aria-label="Previous month">‹</button><span>${start.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</span><button data-act="month" data-n="1" aria-label="Next month">›</button></div>
       <div class="cal">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => `<i>${x}</i>`).join('')}${'<u></u>'.repeat(wd(start))}${Array.from({ length: len }, (_, i) => { const k = key(new Date(y, mo - 1, i + 1)); return `<button data-act="pick" data-d="${k}" class="${Store.hasWork(Store.days[k]) ? 'has' : ''}${k === st.pick ? ' sel' : ''}${k === t ? ' now' : ''}" aria-label="${fmt(k, { month: 'long', day: 'numeric' })}${Store.hasWork(Store.days[k]) ? ', logged' : ''}">${i + 1}</button>`; }).join('')}</div></section>
       <section><h2>${fmt(st.pick, { weekday: 'long', month: 'long', day: 'numeric' })}</h2>
-      ${ids.length || r.note ? `<table><tbody>${ids.map(i => `<tr><th scope="row"><button class="link" data-act="open" data-id="${i}" data-date="${st.pick}">${esc(EX[i].n)}</button></th><td>${r.ex[i].filter(Boolean).map(s => setText(EX[i], s)).join('<br>')}</td></tr>`).join('')}</tbody></table>${r.note ? `<p class="quote">${esc(r.note)}</p>` : ''}` : '<p>Nothing logged on this day.</p>'}
+      ${ids.length || r.note ? `<table><tbody>${ids.map(i => `<tr><th scope="row"><button class="link" data-act="open" data-id="${i}" data-date="${st.pick}">${esc(EX[i].n)}</button></th><td>${r.ex[i].filter(Boolean).map(s => setText(EX[i], s)).join('<br>')}${isBest(i, st.pick) ? '<br><span class="pb">★ Personal best</span>' : ''}</td></tr>`).join('')}</tbody></table>${r.note ? `<p class="quote">${esc(r.note)}</p>` : ''}` : '<p>Nothing logged on this day.</p>'}
       ${st.pick <= t ? `<p class="acts"><button class="btn" data-act="addto" data-d="${st.pick}">Add an exercise</button><button class="btn quiet" data-act="goto" data-d="${st.pick}">Open the ${DAYS[wd(parse(st.pick))].d} plan</button></p>` : ''}
-      ${B.length ? `<h2 class="part">Heaviest so far</h2><table><tbody>${B.map(([i, [w, n]]) => `<tr><th scope="row">${esc(EX[i].n)}</th><td>${w} ${unit} × ${n}</td></tr>`).join('')}</tbody></table>` : ''}</section></div>`;
+</section></div>${progress()}`;
   }
+
+  // ---- progress ----
+  const weight = s => conv(s[1], s[2]);
+  const short = d => fmt(d, { month: 'short', day: 'numeric' });
+  let points = [];
+  function progress() {
+    const all = Object.keys(EX).filter(i => EX[i].gear !== 'Stretch').map(i => [i, history(i)]).filter(([, h]) => h.length);
+    if (!all.length) return '<div class="progress"><section><h2>Progress</h2><p>Log a workout and your lifts and personal bests will show here.</p></section></div>';
+    const lifts = all.map(([i, h]) => [i, h.filter(p => p.s[1])]).filter(([, h]) => h.length).sort((p, q) => EX[p[0]].n.localeCompare(EX[q[0]].n));
+    if (!lifts.some(([i]) => i === st.lift)) st.lift = lifts.slice().sort((p, q) => q[1].at(-1).d.localeCompare(p[1].at(-1).d))[0]?.[0];
+    const h = lifts.find(([i]) => i === st.lift)?.[1];
+    const bests = all.map(([i, x]) => { const s = top(EX[i], x.map(p => p.s)); return [i, s, x.find(p => p.s === s).d]; }).sort((p, q) => EX[p[0]].n.localeCompare(EX[q[0]].n));
+    return `<div class="progress"><section><h2>Progress</h2>
+      ${h ? `<label class="pick">Lift <select data-lift>${lifts.map(([i]) => `<option value="${i}"${i === st.lift ? ' selected' : ''}>${esc(EX[i].n)}</option>`).join('')}</select></label>
+      ${chart(h)}
+      <details><summary>Show the numbers</summary><table><tbody>${h.slice().reverse().map(p => `<tr><th scope="row">${fmt(p.d, { month: 'short', day: 'numeric', year: 'numeric' })}</th><td>${p.pb ? '<span class="pb">★</span> ' : ''}${setText(EX[st.lift], [p.s[0], weight(p.s)])}</td></tr>`).join('')}</tbody></table></details>` : '<p>Add a weight to a lift and its chart will show here.</p>'}
+      </section><section><h2>Personal bests</h2><table><tbody>${bests.map(([i, s, d]) => `<tr><th scope="row">${esc(EX[i].n)}</th><td>${setText(EX[i], [s[0], weight(s)])}<br><small>${short(d)}</small></td></tr>`).join('')}</tbody></table></section></div>`;
+  }
+  function chart(h) {
+    const wide = innerWidth > 760, W = Math.min(1180, innerWidth - 32) - (wide ? 408 : 0), H = wide ? 300 : 230, L = 44, R = 28, T = 30, B = 30;
+    const w = h.map(p => weight(p.s)), lo = Math.min(...w), hi = Math.max(...w);
+    const step = [1, 2, 5, 10, 20, 50, 100, 200, 500].find(s => (hi - lo) / s <= 3) || 1000;
+    let y0 = Math.max(0, Math.floor(lo / step) * step), y1 = Math.ceil(hi / step) * step;
+    if (y0 === y1) { y0 = Math.max(0, y0 - step); y1 += step; }
+    const t = h.map(p => parse(p.d).getTime()), span = t.at(-1) - t[0];
+    const X = i => span ? L + (t[i] - t[0]) / span * (W - L - R) : (L + W - R) / 2, Y = v => T + (y1 - v) / (y1 - y0) * (H - T - B);
+    points = h.map((p, i) => ({ x: X(i), y: Y(w[i]), value: setText(EX[st.lift], [p.s[0], w[i]]), label: fmt(p.d, { weekday: 'short', month: 'short', day: 'numeric' }) + (p.pb ? ', personal best' : '') }));
+    const ticks = []; for (let v = y0; v <= y1 + 1e-6; v += step) ticks.push(v);
+    const max = w.lastIndexOf(hi), end = w.length - 1;
+    return `<figure class="chart"><figcaption>Heaviest set each day, in ${unit}. ★ marks a personal best.</figcaption>
+      <div class="plot"><svg viewBox="0 0 ${W} ${H}" tabindex="0" role="img" aria-label="${esc(EX[st.lift].n)}: ${w[0]} ${unit} on ${short(h[0].d)}, ${w[end]} ${unit} on ${short(h[end].d)}, heaviest ${hi} ${unit}. Use the arrow keys to read each day.">
+      ${ticks.map(v => `<line class="rule" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L - 10}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`).join('')}
+      <text x="${span ? L : X(0)}" y="${H - 6}" text-anchor="${span ? 'start' : 'middle'}">${short(h[0].d)}</text>${span ? `<text x="${W - R}" y="${H - 6}" text-anchor="end">${short(h[end].d)}</text>` : ''}
+      <line class="hair" y1="${T}" y2="${H - B}" hidden/>
+      <polyline points="${points.map(p => `${p.x},${p.y}`).join(' ')}"/>
+      ${points.map((p, i) => `<circle cx="${p.x}" cy="${p.y}" r="5"/>${h[i].pb || i === max || i === end ? `<text class="val" x="${p.x}" y="${p.y - 12}" text-anchor="${span && i === end ? 'end' : 'middle'}">${h[i].pb ? '★ ' : ''}${i === max || i === end ? w[i] : ''}</text>` : ''}`).join('')}</svg>
+      <div class="tipbox" hidden><b></b><span></span></div></div>${h.length === 1 ? '<p class="hint">Log this lift on another day to see the line grow.</p>' : ''}</figure>`;
+  }
+  function point(svg, i) {
+    const p = points[i], tip = $('.tipbox'), hair = $('.hair', svg), k = svg.clientWidth / svg.viewBox.baseVal.width;
+    svg.dataset.i = p ? i : ''; tip.hidden = !p; hair.toggleAttribute('hidden', !p);
+    if (!p) return;
+    hair.setAttribute('x1', p.x); hair.setAttribute('x2', p.x);
+    $('b', tip).textContent = p.value; $('span', tip).textContent = p.label;
+    tip.style.left = Math.max(0, Math.min(p.x * k - tip.offsetWidth / 2, svg.clientWidth - tip.offsetWidth)) + 'px';
+    tip.style.top = (p.y * k > 90 ? p.y * k - tip.offsetHeight - 24 : p.y * k + 30) + 'px';
+  }
+  for (const type of ['pointermove', 'pointerdown']) document.addEventListener(type, ev => {
+    const svg = ev.target.closest?.('.plot svg'); if (!svg) { const open = $('.plot svg'); if (open?.dataset.i) point(open, -1); return; }
+    const x = (ev.clientX - svg.getBoundingClientRect().left) / svg.clientWidth * svg.viewBox.baseVal.width;
+    point(svg, points.reduce((b, p, i) => Math.abs(p.x - x) < Math.abs(points[b].x - x) ? i : b, 0));
+  });
+  document.addEventListener('keydown', ev => {
+    const svg = ev.target.closest?.('.plot svg'), by = { ArrowLeft: -1, ArrowRight: 1 }[ev.key]; if (!svg || !by) return;
+    ev.preventDefault(); point(svg, svg.dataset.i ? Math.max(0, Math.min(points.length - 1, +svg.dataset.i + by)) : points.length - 1);
+  });
+  document.addEventListener('focusout', ev => { const svg = ev.target.closest?.('.plot svg'); if (svg) point(svg, -1); });
+  let width = innerWidth;
+  addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; if (st.view === 'log' && !dlg.open) render(); } });
 
   // ---- render ----
   function render() {
@@ -125,11 +208,12 @@
   const show = h => { dlg.innerHTML = `<button class="x" data-act="close" aria-label="Close">×</button>` + h; if (!dlg.open) dlg.showModal(); };
 
   function update(id, date, fn) {
-    const r = structuredClone(Store.day(date)); r.ex ||= {};
+    const r = structuredClone(Store.day(date)), had = isBest(id, date)?.s; r.ex ||= {};
     const s = r.ex[id] || []; fn(s);
     for (let i = 0; i < s.length; i++) s[i] ||= null;
     if (s.some(Boolean)) r.ex[id] = s; else delete r.ex[id];
     Store.set(date, r);
+    const now = isBest(id, date)?.s; if (now && (!had || beats(EX[id], now, had))) toast(`★ New personal best: ${setText(EX[id], now)}`);
     const c = dlg.open ? dlg : $('#ex-' + id), was = document.activeElement, q = was?.dataset.f !== undefined ? `[data-f="${was.dataset.f}"][data-i="${was.dataset.i}"]` : was?.dataset.act === 'tick' ? `[data-act=tick][data-i="${was.dataset.i}"]` : null;
     c.classList.toggle('did', !!r.ex[id]);
     $('.logger', c).outerHTML = logger(id, date);
@@ -217,6 +301,7 @@
   document.addEventListener('change', ev => {
     const x = ev.target;
     if (x.name === 'unit') { unit = x.value; localStorage.setItem('hw.unit', unit); render(); return; }
+    if (x.dataset.lift !== undefined) { st.lift = x.value; render(); $('[data-lift]').focus({ preventScroll: true }); return; }
     if (x.dataset.actNote) { const r = structuredClone(Store.day(x.dataset.actNote)); r.note = x.value.trim(); Store.set(x.dataset.actNote, r); account(); return; }
     const box = x.closest('.logger'); if (!box) return;
     const { id, date } = box.dataset, i = +x.dataset.i, had = Store.day(date).ex[id]?.[i];

@@ -107,3 +107,13 @@ footer { padding: 16px 0 32px; font-size: .875rem; color: var(--soft); border-to
 .tile.did { box-shadow: 0 0 0 2px var(--worked); } .tile.did .on-day { color: #fff; }
 th .link { margin: 0; min-height: 0; text-align: left; font-weight: 600; }
 .addlog { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 16px; }
+
+.stats { display: flex; gap: 10px; margin: 14px 0 6px; } .stats div { flex: 1; background: var(--card); border-radius: 10px; padding: 12px 14px; } .stats dt { font-size: .875rem; color: var(--soft); line-height: 1.25; } .stats dd { margin: 2px 0 0; font-size: 2rem; font-weight: 800; font-stretch: 78%; line-height: 1.1; } .stats small { font-size: .875rem; font-weight: 400; font-stretch: 100%; color: var(--soft); }
+.pb { color: var(--ink); font-weight: 700; font-size: .875rem; margin: 2px 0 0; }
+.progress { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 48px; align-items: start; margin-top: 40px; } @media (max-width: 760px) { .progress { grid-template-columns: minmax(0, 1fr); gap: 32px; } } td small { color: var(--soft); }
+.pick { display: block; margin-top: 14px; font-weight: 600; } .pick select { font: inherit; color: inherit; background: var(--raise); border: 1px solid var(--edge); border-radius: 6px; min-height: 46px; padding: 0 12px; margin-left: 8px; max-width: calc(100% - 50px); }
+.chart { display: block; height: auto; margin: 16px 0 8px; } .chart figcaption { all: unset; display: block; font-size: .875rem; color: var(--soft); margin-bottom: 4px; }
+.plot { position: relative; width: 100%; } .plot svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.plot text { fill: var(--soft); font-size: 13px; font-variant-numeric: tabular-nums; } .plot .val { fill: var(--ink); font-weight: 700; font-size: 14px; }
+.plot .rule { stroke: var(--line); } .plot .hair { stroke: var(--edge); } .plot polyline { fill: none; stroke: var(--worked); stroke-width: 2; stroke-linejoin: round; } .plot circle { fill: var(--worked); stroke: var(--bg); stroke-width: 2; }
+.tipbox { position: absolute; background: var(--raise); border: 1px solid var(--edge); border-radius: 6px; padding: 6px 10px; pointer-events: none; font-size: .8125rem; line-height: 1.35; width: max-content; } .tipbox b { display: block; font-size: 1rem; } .tipbox span { color: var(--soft); }
